@@ -155,6 +155,7 @@ textarea{padding:10px 12px;min-height:96px;border-radius:0;font-size:16px;resize
 ::selection{background:var(--gold);color:#000}
 .top h1,.tot.g b,.tarj h2,.marca,.kpi div b,.alerta h2,.tabm-h b{font-weight:400}
 .marca,.top h1,.alerta h2{font-size:calc(1em + 4px)}
+.atajo{flex:none;min-height:34px;min-width:34px;padding:0 10px;border:1px solid var(--line-hi);border-radius:99px;font-size:13px;font-weight:600;color:var(--gold-hi)}.atajo.hay{background:var(--gold);color:#050505;border-color:var(--gold)}.atajo i{font-style:normal;margin-left:5px}.atajo.yo{padding:0;width:34px;border-radius:50%}
 .acceso .tag{margin:6px 0 0;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 .top h1{font-size:25px;letter-spacing:-.005em}
 .lg{width:34px;height:34px;flex:none;border-radius:50%}
@@ -517,12 +518,17 @@ button.tabm{cursor:pointer}
   function cargarPerfiles() { return rpc('perfiles_lista').then(function (l) { S.perfiles = l || []; S.red = true; if (!S.ses) pintar(); }).catch(function () { S.red = false; if (!S.ses) pintar(); }); }
 
   /* ---------- vistas comunes ---------- */
+  function cajeraAtajos() { // cajera: «Por verificar» (con su contador) y Perfil salen de la barra y viven arriba
+    if (!esCajera() || S.impresora) return '';
+    var n = S.t.pedidos ? pendientes() : 0;
+    return (S.t.pedidos ? '<button type="button" class="atajo' + (n ? ' hay' : '') + '" data-a="ir" data-v="verificar" aria-label="Por verificar' + (n ? ': ' + n : '') + '">Verificar' + (n ? '<i>' + n + '</i>' : '') + '</button>' : '') + '<button type="button" class="atajo yo" data-a="ir" data-v="perfil" aria-label="Mi perfil y salir">' + e(String((S.ses && S.ses.nombre) || '?').charAt(0).toUpperCase()) + '</button>';
+  }
   function cab(t, atras) {
     var chip = S.red ? '<span class="modo linea">En vivo</span>' : '<span class="modo fuera">Sin conexión</span>';
-    return '<header class="top">' + (atras ? '<button type="button" class="atras" data-a="' + atras + '" aria-label="Volver">‹</button>' : '') + '<h1>' + e(t) + '</h1><img class="lg" src="img/logo-roots.webp" alt="" aria-hidden="true" width="34" height="34">' + chip + '</header>';
+    return '<header class="top">' + (atras ? '<button type="button" class="atras" data-a="' + atras + '" aria-label="Volver">‹</button>' : '') + '<h1>' + e(t) + '</h1>' + cajeraAtajos() + '<img class="lg" src="img/logo-roots.webp" alt="" aria-hidden="true" width="34" height="34">' + chip + '</header>';
   }
   function nav() {
-    var tabs = esCajera() ? (S.t.pedidos ? [['verificar', 'Por verificar', pendientes()], ['mesas', 'Mesas', abiertas().length], ['caja', 'Caja', 0], ['agotados', 'Agotados', 0], ['miturno', 'Mi turno', 0], ['perfil', 'Perfil', 0]] : [['caja', 'Caja', 0], ['agotados', 'Agotados', 0], ['miturno', 'Mi turno', 0], ['perfil', 'Perfil', 0]]) : esCocina() ? [['barra', 'Por preparar', barra().length], ['recetas', 'Recetas', 0], ['bajas', 'Bajas', 0], ['miturno', 'Mi turno', 0], ['perfil', 'Perfil', 0]] : [['lista', 'Comandas', 0], ['barra', 'Barra', barra().length], ['miturno', 'Mi turno', 0], ['perfil', 'Perfil', 0]];
+    var tabs = esCajera() ? (S.t.pedidos ? [['mesas', 'Mesas', abiertas().length], ['caja', 'Caja', 0], ['agotados', 'Agotados', 0], ['miturno', 'Mi turno', 0]] : [['caja', 'Caja', 0], ['agotados', 'Agotados', 0], ['miturno', 'Mi turno', 0]]) : esCocina() ? [['barra', 'Por preparar', barra().length], ['recetas', 'Recetas', 0], ['bajas', 'Bajas', 0], ['miturno', 'Mi turno', 0], ['perfil', 'Perfil', 0]] : [['lista', 'Comandas', 0], ['barra', 'Barra', barra().length], ['miturno', 'Mi turno', 0], ['perfil', 'Perfil', 0]];
     return '<nav class="nav' + (tabs.length > 4 ? ' d5' : '') + '" aria-label="Secciones">' + tabs.map(function (t) {
       return '<button type="button" class="' + (S.v === t[0] ? 'on' : '') + '" data-a="ir" data-v="' + t[0] + '">' + t[1] + (t[2] ? '<i>' + t[2] + '</i>' : '') + '</button>';
     }).join('') + '</nav>';
@@ -1319,14 +1325,27 @@ button.tabm{cursor:pointer}
     });
   }
   function navD() {
-    var n = D.ini ? D.ini.necesitan : 0, tabs = [['dinicio', 'Inicio', 0], ['dnecesito', 'Te necesito', n], ['dagotados', 'Agotados', 0], ['dnomina', 'Nómina', 0], ['dmes', 'Mes', 0]];
+    var n = D.ini ? D.ini.necesitan : 0, tabs = [['dinicio', 'Inicio', 0], ['dnecesito', 'Te necesito', n], ['dnomina', 'Nómina', 0], ['dmes', 'Mes', 0], ['dmas', 'Más', 0]];
     return '<div class="pie"><nav class="nav d5" aria-label="Secciones">' + tabs.map(function (t) {
-      return '<button type="button" class="' + (S.v === t[0] ? 'on' : '') + '" data-a="ir" data-v="' + t[0] + '">' + t[1] + (t[2] ? '<i>' + t[2] + '</i>' : '') + '</button>';
+      return '<button type="button" class="' + (S.v === t[0] || (t[0] === 'dmas' && DMAS_V.indexOf(S.v) >= 0) ? 'on' : '') + '" data-a="ir" data-v="' + t[0] + '">' + t[1] + (t[2] ? '<i>' + t[2] + '</i>' : '') + '</button>';
     }).join('') + '</nav></div>';
+  }
+  /* Pestaña «Más» del dueño (14 dic 2026): lo que antes solo se alcanzaba desde adentro, en grupos. Las pantallas escondidas (OCULTAS_D) no salen. */
+  var DMAS_GRUPOS = [['Cada día', [['dagotados', 'Agotados'], ['dbajas', 'Bajas'], ['dcaja', 'Caja de efectivo'], ['dpedido', 'Pedido']]], ['Carta y cocina', [['drecetas', 'Recetas'], ['dpartes', 'Partes'], ['dinventario', 'Inventario'], ['dencargos', 'Encargos'], ['dnotas', 'Notas']]], ['Café', [['dpanel', 'Panel del café'], ['dalertas', 'Alertas'], ['perfil', 'Mi perfil y salir']]]];
+  var DMAS_V = ['dmas', 'dagotados', 'dbajas', 'dcaja', 'dpedido', 'drecetas', 'dpartes', 'dinventario', 'dencargos', 'dnotas', 'dpanel', 'dalertas', 'perfil'];
+  function vDMas() {
+    var h = cab('Más');
+    DMAS_GRUPOS.forEach(function (g) {
+      var f = g[1].filter(function (x) { return visibleD(x[0]); });
+      if (!f.length) return;
+      h += '<p class="et">' + e(g[0]) + '</p>';
+      f.forEach(function (x) { h += '<button type="button" class="fila" data-a="ir" data-v="' + x[0] + '"><div><b>' + e(x[1]) + '</b></div><span aria-hidden="true">›</span></button>'; });
+    });
+    return h + navD();
   }
   function pintarDueno() {
     if (!visibleD(S.v)) S.v = 'dinicio'; // una dirección vieja o una vista guardada de una pantalla escondida lleva al Inicio
-    var f = { dinicio: vDInicio, dnecesito: vDNecesito, dencargos: vDEncargos, dagotados: vDAgotados, dbajas: vDBajas, drecetas: vDRecetas, dinventario: vDInventario, dpartes: vDPartes, dnotas: vDNotas, dalertas: vDAlertas, dpanel: vDPanel, dmes: vDMes, dnomina: vDNomina, dcaja: vDCaja, dpedido: vDPedido, perfil: vDPerfil }[S.v] || vDInicio;
+    var f = { dinicio: vDInicio, dnecesito: vDNecesito, dencargos: vDEncargos, dagotados: vDAgotados, dbajas: vDBajas, drecetas: vDRecetas, dinventario: vDInventario, dpartes: vDPartes, dnotas: vDNotas, dalertas: vDAlertas, dpanel: vDPanel, dmes: vDMes, dnomina: vDNomina, dcaja: vDCaja, dpedido: vDPedido, dmas: vDMas, perfil: vDPerfil }[S.v] || vDInicio;
     return f();
   }
   /* ---------- Panel y Nómina en la nube (3 nov 2026) ---------- */
