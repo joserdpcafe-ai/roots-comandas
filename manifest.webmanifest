@@ -2,6 +2,7 @@
   "name": "RootsTool",
   "short_name": "RootsTool",
   "lang": "es",
+  "description": "RootsTool: comandas, caja y turnos de Roots Lagos Café.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

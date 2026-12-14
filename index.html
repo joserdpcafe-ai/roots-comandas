@@ -14,6 +14,8 @@
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-180.png">
 <style>/* Las letras van dentro del sitio (14 nov 2026): Comandas no cambia de letra si se cae la señal. Las copia armar.py. */
+@font-face{font-family:'Instrument Serif';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/instrument-serif-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/hanken-grotesk-latin-wght-normal.woff2) format('woff2')}
 @font-face{font-family:'Figtree';font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/figtree-latin-normal.woff2) format('woff2')}
 @font-face{font-family:'Gloock';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/gloock-latin-400-normal.woff2) format('woff2')}
 </style>
@@ -149,9 +151,11 @@ textarea{padding:10px 12px;min-height:96px;border-radius:0;font-size:16px;resize
 .cas input{width:22px;height:22px;accent-color:var(--gold);flex:none}
 .tarj input[type=text]{margin-top:8px}
 /* ===== Personalidad Roots (5 nov 2026): la misma dirección de la carta «Láminas del lago». Solo cambia cómo se ve: familia B (Gloock + Figtree), negro, marfil y dorado, filetes, el logo y un dibujo de línea. Ningún texto, precio ni dato cambia. ===== */
-:root{--bg:#0C0C0C;--sup:#000000;--fg2:rgba(244,232,208,.86);--mute:rgba(244,232,208,.66);--gold-hi:#D4B06A;--azul:#118CFF;--f-t:"Gloock",Georgia,"Times New Roman",serif;--f-x:"Figtree",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+:root{--bg:#050505;--sup:#161616;--fg2:rgba(244,232,208,.86);--mute:rgba(244,232,208,.66);--gold-hi:#D4B06A;--azul:#118CFF;--f-t:"Instrument Serif",Georgia,"Times New Roman",serif;--f-x:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
 ::selection{background:var(--gold);color:#000}
-.top h1,.tot.g b,.tarj h2,.marca,.kpi div b,.alerta h2{font-weight:400}
+.top h1,.tot.g b,.tarj h2,.marca,.kpi div b,.alerta h2,.tabm-h b{font-weight:400}
+.marca,.top h1,.alerta h2{font-size:calc(1em + 4px)}
+.acceso .tag{margin:6px 0 0;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 .top h1{font-size:25px;letter-spacing:-.005em}
 .lg{width:34px;height:34px;flex:none;border-radius:50%}
 .et{display:flex;align-items:center;gap:12px;letter-spacing:.22em}
@@ -261,7 +265,7 @@ button.tabm{cursor:pointer}
 </head>
 <body>
 <div id="nueva" role="status"></div>
-<div id="app"><div class="acceso"><img class="logo-acc" src="img/logo-roots.webp" alt="Roots Lagos Café" width="118" height="118"><p class="marca">RootsTool</p><p class="sub">Conectando…</p></div></div>
+<div id="app"><div class="acceso"><img class="logo-acc" src="img/logo-roots.webp" alt="Roots Lagos Café" width="118" height="118"><p class="marca">RootsTool</p><p class="tag">Roots Lagos Café</p><p class="sub">Conectando…</p></div></div>
 <div id="tst"></div>
 <div id="alerta" aria-live="assertive"></div>
 <div id="imp" aria-hidden="true"></div>
@@ -455,7 +459,7 @@ button.tabm{cursor:pointer}
       '<div class="tec">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(tecla).join('') + '<button type="button" data-a="bor" aria-label="Borrar">⌫</button>' + tecla(0) + '<button type="button" class="ent" data-a="pinOk">' + e(txt) + '</button></div>';
   }
   function vAcceso() {
-    var a = S.acc, m = S.perfiles.filter(function (x) { return x.id === a.id; })[0], h = '<div class="acceso"><img class="logo-acc" src="img/logo-roots.webp" alt="Roots Lagos Café" width="118" height="118"><p class="marca">RootsTool</p>';
+    var a = S.acc, m = S.perfiles.filter(function (x) { return x.id === a.id; })[0], h = '<div class="acceso"><img class="logo-acc" src="img/logo-roots.webp" alt="Roots Lagos Café" width="118" height="118"><p class="marca">RootsTool</p><p class="tag">Roots Lagos Café</p>';
     if (a.p === 'lista') {
       h += '<p class="sub">' + (S.perfiles.length ? '¿Quién eres?' : (S.red ? 'Cargando perfiles…' : 'Sin conexión. Revisa el internet del teléfono.')) + '</p>';
       S.perfiles.forEach(function (x) { h += '<button type="button" class="fila" data-a="elegir" data-id="' + e(x.id) + '"><div><b>' + e(x.nombre) + '</b><small>' + e(x.cargo) + '</small></div><span aria-hidden="true">›</span></button>'; });
