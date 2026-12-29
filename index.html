@@ -4266,15 +4266,15 @@ button.tabm:active{background:#F4F7FD}
       hacer(function () { return rpc('prod_ajustar', tk({ p_clave: a.k, p_activo: d.on === '1', p_dias: n })); }, 'Guardado').then(function (r) { if (r) { pdCierra(); pdRecarga(); } });
     }
   });
-  /* ---------- «Lo que entró» y «Lo medido» (idea del 29 dic 2026; migración 0065) ----------
+  /* ---------- «Lo que entró» y «Lo medido» (idea del 29 dic 2026; migración 0068) ----------
      Después de «cuánto salió», cocina y barra pueden pesar lo que entró de cada insumo y lo que se botó. Se puede saltar.
      La lista trae solo nombres: a quien prepara no se le dice cuánto debería ir. El dueño ve las 3 últimas tandas medidas
-     y, si se parecen, las pasa a la receta. Todas las cuentas las hace la base; aquí solo se muestran. Sin la 0065 no aparece nada. */
+     y, si se parecen, las pasa a la receta. Todas las cuentas las hace la base; aquí solo se muestran. Sin la 0068 no aparece nada. */
   function meK(x) { return (x.s ? 's:' : 'i:') + x.k; }
   function meLineas(w) { return (w.d ? w.d.ing : []).concat(w.agr); }
   function mePuede(x) { var b = pdE(); return esCocina() && !b.no65 && !x.it && !b.med[x.id]; }
   function meBoton(x, clase) { return mePuede(x) ? '<button type="button" class="' + clase + '" data-a="meAbre" data-id="' + e(x.id) + '">' + (clase === 'b2' ? 'Anotar lo que entró' : 'Lo que entró') + '</button>' : ''; }
-  function meSinBase(x) { return x && /function|schema cache/i.test(String(x.message || '')); } /* la base todavía no tiene la 0065 */
+  function meSinBase(x) { return x && /function|schema cache/i.test(String(x.message || '')); } /* la base todavía no tiene la 0068 */
   function meHtml(w) {
     var h = cab('Lo que entró', 'meSalta');
     if (w.err) return h + '<p class="vacio">' + e(w.err) + '</p><div class="acc"><button type="button" class="b3" data-a="meSalta">Volver</button></div>' + '<div class="pie">' + nav() + '</div>';
