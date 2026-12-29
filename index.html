@@ -580,7 +580,7 @@ button.tabm:active{background:#F4F7FD}
     pago_ya: 'Ese pago ya estaba marcado. Recargué la pantalla.', pago_cambio: 'Algo cambió mientras mirabas. Recargué la pantalla: revisa y vuelve a tocar.', pago_fecha: 'Revisa el día: no puede ser antes de la factura ni después de hoy.', pago_medio: 'Escoge cómo se pagó.', pago_sin_total: 'A esa factura le falta el total. Corrígela en Facturas.', pago_no_existe: 'Eso ya no está. Recargué la pantalla.',
     foto_datos: 'Esa foto no se pudo leer. Tómala otra vez.', foto_grande: 'Esa foto pesa mucho. Tómala otra vez.', foto_muchas: 'Hoy ya se enviaron muchas fotos.', foto_no_existe: 'Esa factura ya no está. Recarga la pantalla.', foto_vacia: 'Escribe la respuesta.', foto_estado: 'Esa pregunta ya se contestó.',
     prod_datos: 'Revisa la cantidad.', prod_clave: 'Esa preparación ya no está en la lista. Recarga la pantalla.', prod_cerrada: 'Alguien ya la cerró. Recarga la pantalla.', prod_cantidad: 'No puede ser más de lo que salió.', prod_con_baja: 'Primero anula lo que se perdió de esa preparación.', prod_plazo: 'Eso es de otro día. Avísale {a}.', prod_ya_anulada: 'Esa preparación ya estaba deshecha.', prod_no_existe: 'Esa preparación ya no está.', prod_motivo: 'Escribe el motivo.', prod_nombre: 'Escribe el nombre, de 3 a 40 letras.', prod_repetida: 'Esa preparación ya está en la lista.', prod_dias: 'Escribe los días con un número entero, de 1 a 365.', prod_cuando: 'Di si la hiciste antes o después de contar.', prod_dia: 'Ese día no sirve: escoge hoy o un día del último mes.', prod_ya_pesada: 'Alguien ya puso ese peso.', prod_peso_tarde: 'El peso se pone el mismo día. Avísale {a}.', prod_corrige_tarde: 'Se corrige el mismo día. Avísale {a}.',
-    medida_datos: 'Revisa los pesos: lo que se botó no puede ser más de lo que entró.', medida_insumo: 'Uno de los insumos ya no está. Recarga la pantalla.', medida_vacia: 'Escribe al menos un peso.', prod_otro_dia: 'Lo que entró se anota el mismo día.', medida_no_firme: 'Las tandas ya no se parecen. Recarga la pantalla.', medida_cambio: 'Llegó otra tanda medida. Recarga la pantalla y míralo otra vez.', receta_sin_antes: 'No hay una receta anterior a la cual volver.', receta_no_existe: 'Esa preparación no tiene receta todavía.',
+    medida_datos: 'Revisa los pesos: lo que se botó no puede ser más de lo que entró.', medida_insumo: 'Uno de los insumos ya no está. Recarga la pantalla.', medida_vacia: 'Escribe al menos un peso.', prod_otro_dia: 'Lo que entró se anota el mismo día.', medida_no_firme: 'Las tandas ya no se parecen. Recarga la pantalla.', medida_cambio: 'Llegó otra tanda medida. Recarga la pantalla y míralo otra vez.', receta_sin_antes: 'No hay una receta anterior a la cual volver.', receta_no_existe: 'Esa preparación no tiene receta todavía.', medida_ya_pasada: 'Ya estaba pasada a la receta.', medida_unidad: 'Lo medido no sale en la misma unidad de la receta. Revisa la receta.', receta_cambiada: 'La receta cambió después de pasarla (por ejemplo, un cambio aprobado). No se vuelve atrás para no borrar ese cambio.',
     baja_datos: 'Revisa la cantidad y la causa.', baja_clave: 'Eso ya no está en la lista. Recarga la pantalla.', baja_nota: 'Escribe una nota para «Otro».', baja_plazo: 'Eso es de otro día. Avísale {a}.', baja_ya_anulada: 'Esa baja ya estaba deshecha.', baja_no_existe: 'Esa baja ya no está.', baja_motivo: 'Escribe el motivo.',
     novedad_no_existe: 'Esa novedad ya no está. Recarga la pantalla.', texto: 'Escribe la novedad (hasta 280 letras).', cuadre: 'No se pudo leer el cuadre. Revísalo y toca otra vez.', muchos_dias: 'Son muchos días de una vez. Exporta máximo tres meses.', fecha_futura: 'El archivo trae un día que todavía no llega. Revisa la fecha del computador de DataE.', fecha_vieja: 'El archivo trae días de antes de DataE. Exporta desde noviembre de 2026.', no_cuadra: 'Las facturas de un día no suman lo mismo que sus productos. Vuelve a exportar el archivo.', falta_motivo: 'Escribe por qué.', lineas: 'El archivo trae una línea que la app no entiende. Avísale {a}.', prefijo: 'El archivo trae facturas de otra sede. Avísale {a}.', dia_con_venta: 'Ese día ya tiene ventas en la app.', pasado: 'Escoge un día con ventas, después de ese.', sin_cuadre: 'Ese turno no tiene un cuadre tuyo para corregir.', cuadre_tarde: 'El cuadre se corrige el mismo día. Avísale {a}.', cuadre_base: 'Escribe la base. Si no hay, pon 0.', cuadre_valor: 'Revisa los valores: deben ser pesos, sin centavos.', cuadre_quien: 'Cada deuda lleva su habitación y cada consumo su nombre.', cuadre_texto: 'Las observaciones van hasta 280 letras.', extra: 'Eso se suma a una bebida: no se marca agotado.', cargo: 'Ese cargo no existe en la app. Elige uno de la lista.',
     sin_ubicacion_cafe: 'Todavía no se puede marcar: falta decirle a la app dónde está el café.', sin_nomina: 'Todavía no estás en la nómina. Avísale {a}.',
@@ -606,6 +606,7 @@ button.tabm:active{background:#F4F7FD}
     var m = String(x && x.message || 'red');
     if (m.indexOf('ya_esta:') === 0) return 'Ya está en la lista: ' + m.slice(8) + '.';
     if (m.indexOf('agotado:') === 0) return m.slice(8) + ' está agotado.';
+    if (m.indexOf('receta_medida') === 0 || m.indexOf('receta_cantidad') === 0) return 'La receta no quedó: un insumo cambió de unidad o quedó en 0. Revisa el insumo en Precios.';
     return textoDe(m) || 'No se pudo. Intenta otra vez.';
   }
   /* A quién se le avisa y quién aprueba: con su nombre, que llega de la base (0067) y no va en la página. «el dueño», si todavía no se sabe o si quien mira es uno de ellos */
@@ -1470,7 +1471,7 @@ button.tabm:active{background:#F4F7FD}
     if (S.iv && S.iv.q) ivFiltra(); /* lo que se estaba buscando sigue filtrado */
     var sb = $app.querySelector('.subn'), on = sb && sb.querySelector('.on'); if (on) sb.scrollLeft = on.offsetLeft - sb.offsetLeft - 60; /* la parte escogida queda a la vista */
   }
-  function ir(v) { S.v = v; S.conf = null; S.ins = null; D.infAb = null; if (v === 'dmes') { D.mes = hoyIso().slice(0, 7); D.dia = null; } if (S.ce) { S.ce.q = ''; S.ce.mas = false; S.ce.solo = 'todos'; S.ce.pila = []; } if (v === 'miturno') { S.mt.conf = null; if (!esDueno() && !esSebas()) cargarMiTurno(true); } if (v === 'agotados') cargarAgotados(); if (v === 'caja' && esCajera()) cargarVentas(); if (v === 'bajas' || v === 'dbajas') cargarBajas(true); if (S.pd) pdCierra(); if (pdVivo()) cargarProd(); if (S.iv) { S.iv.fac = null; S.iv.conf = false; S.iv.raro = null; S.iv.q = ''; S.iv.ab = {}; } if (v === 'seacabo') saCarga(); if (v === 'carta') S.q = ''; if (ivVivo()) cargarInv(); if (v === 'recetas' || v === 'drecetas') cargarCambios(); if (v === 'dlecturas' && lcPuede()) { lcCierra(); cargarLecturas(); } if (v === 'dpagos') { S.cp = Object.assign(cpE(), { lun: null, ab: null, con: false, des: null }); cargarPagos(); } pintar(); window.scrollTo(0, 0); if (esDueno()) tickDueno(true); else if (esSebas()) tickSebas(true); }
+  function ir(v) { S.v = v; S.conf = null; S.ins = null; D.infAb = null; if (v === 'dmes') { D.mes = hoyIso().slice(0, 7); D.dia = null; } if (S.ce) { S.ce.q = ''; S.ce.mas = false; S.ce.solo = 'todos'; S.ce.pila = []; } if (v === 'miturno') { S.mt.conf = null; if (!esDueno() && !esSebas()) cargarMiTurno(true); } if (v === 'agotados') cargarAgotados(); if (v === 'caja' && esCajera()) cargarVentas(); if (v === 'bajas' || v === 'dbajas') cargarBajas(true); if (S.pd) pdCierra(); if (S.pd && v === 'dproduccion') mdE().d = null; if (pdVivo()) cargarProd(); if (S.iv) { S.iv.fac = null; S.iv.conf = false; S.iv.raro = null; S.iv.q = ''; S.iv.ab = {}; } if (v === 'seacabo') saCarga(); if (v === 'carta') S.q = ''; if (ivVivo()) cargarInv(); if (v === 'recetas' || v === 'drecetas') cargarCambios(); if (v === 'dlecturas' && lcPuede()) { lcCierra(); cargarLecturas(); } if (v === 'dpagos') { S.cp = Object.assign(cpE(), { lun: null, ab: null, con: false, des: null }); cargarPagos(); } pintar(); window.scrollTo(0, 0); if (esDueno()) tickDueno(true); else if (esSebas()) tickSebas(true); }
   function refrescar() { // llega un cambio de otro teléfono: no interrumpir a quien está escribiendo o eligiendo productos
     var a = document.activeElement;
     if (S.v === 'prod' || S.v === 'clave' || S.v === 'cierres' || (a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.tagName === 'SELECT') && a.type !== 'checkbox' && $app.contains(a))) return;
@@ -4033,7 +4034,7 @@ button.tabm:active{background:#F4F7FD}
      Quien anota no ve cuánto debería salir. Roots ve lo aprendido y pone los días. Sin precios: la base nunca los manda. */
   var PD_TANDAS = [['0.5', 'Media'], ['1', '1'], ['2', '2'], ['3', '3'], ['otra', 'Otra']];
   function pdF0() { return { k: null, t: '1', otra: '', q: '', id: null }; }
-  function pdE() { return S.pd || (S.pd = { d: null, due: null, pide: false, t: 0, err: false, f: pdF0(), rot: null, fin: null, bota: null, an: null, mot: '', aj: null, nv: null, ri: null, rid: null, hay: {}, dias: {}, me: null, med: {}, no65: false, md: null }); } /* ri: el rótulo que va para la caja */
+  function pdE() { return S.pd || (S.pd = { d: null, due: null, pide: false, t: 0, err: false, f: pdF0(), rot: null, fin: null, bota: null, an: null, mot: '', aj: null, nv: null, ri: null, rid: null, hay: {}, dias: {}, me: null, med: {}, no68: false, md: null }); } /* ri: el rótulo que va para la caja */
   /* cuánto salió, como se cuenta: «5 paquetes y 1 suelta» si está unida al inventario (0064), «900 ml» si no */
   function pdQ(x) { return x.it ? ivTxt(x.it, x.q) : numR(x.q) + ' ' + (x.u || ''); }
   function pdVivo() { return S.v === 'produccion' || S.v === 'dproduccion'; }
@@ -4269,10 +4270,11 @@ button.tabm:active{background:#F4F7FD}
   /* ---------- «Lo que entró» y «Lo medido» (idea del 29 dic 2026; migración 0068) ----------
      Después de «cuánto salió», cocina y barra pueden pesar lo que entró de cada insumo y lo que se botó. Se puede saltar.
      La lista trae solo nombres: a quien prepara no se le dice cuánto debería ir. El dueño ve las 3 últimas tandas medidas
-     y, si se parecen, las pasa a la receta. Todas las cuentas las hace la base; aquí solo se muestran. Sin la 0068 no aparece nada. */
+     y, si se parecen, las pasa a la receta. Todas las cuentas las hace la base; aquí solo se muestran. Sin la 0068, el botón falla una vez y se esconde: hay que correr la 0068 antes de publicar esta página. */
+  function meCierra() { var b = pdE(), w = b.me; b.me = null; if (w && w.rot) { b.rot = w.rot; b.ri = w.ri; } }
   function meK(x) { return (x.s ? 's:' : 'i:') + x.k; }
   function meLineas(w) { return (w.d ? w.d.ing : []).concat(w.agr); }
-  function mePuede(x) { var b = pdE(); return esCocina() && !b.no65 && !x.it && !b.med[x.id]; }
+  function mePuede(x) { var b = pdE(); return esCocina() && !b.no68 && !x.it && !b.med[x.id] && (x.lleva == null || x.lleva === 0); } /* solo el mismo día; la recién anotada no trae «lleva» */
   function meBoton(x, clase) { return mePuede(x) ? '<button type="button" class="' + clase + '" data-a="meAbre" data-id="' + e(x.id) + '">' + (clase === 'b2' ? 'Anotar lo que entró' : 'Lo que entró') + '</button>' : ''; }
   function meSinBase(x) { return x && /function|schema cache/i.test(String(x.message || '')); } /* la base todavía no tiene la 0068 */
   function meHtml(w) {
@@ -4288,7 +4290,7 @@ button.tabm:active{background:#F4F7FD}
     if (!L.length) h += '<p class="vacio">Esta preparación todavía no tiene receta. Agrega abajo lo que usaste.</p>';
     L.forEach(function (x, n) {
       var v = w.v[meK(x)] || {};
-      h += '<div class="cf"><p style="margin:0 0 8px"><b>' + e(ceNom(x.n)) + '</b> (' + e(x.u) + ')' + (n >= d.ing.length ? ' · <button type="button" class="b3" style="min-height:36px;padding:2px 10px" data-a="meQuita" data-k="' + e(meK(x)) + '">Quitar</button>' : '') + '</p>' +
+      h += '<div class="cf"><p style="margin:0 0 8px"><b>' + e(ceNom(x.n)) + '</b> (' + e(x.u) + ')' + (x.falta ? '<small style="display:block">No está en la lista de insumos: anótalo igual. Se queda sin precio hasta que se agregue.</small>' : '') + (n >= d.ing.length ? ' · <button type="button" class="b3" style="min-height:36px;padding:2px 10px" data-a="meQuita" data-k="' + e(meK(x)) + '">Quitar</button>' : '') + '</p>' +
         '<div style="display:flex;gap:8px"><input type="text" id="meE-' + n + '" data-k="' + e(meK(x)) + '" inputmode="decimal" autocomplete="off" aria-label="Entró de ' + e(x.n) + '" placeholder="Entró" value="' + e(v.q || '') + '">' +
         '<input type="text" id="meB-' + n + '" data-k="' + e(meK(x)) + '" inputmode="decimal" autocomplete="off" aria-label="Se botó de ' + e(x.n) + '" placeholder="Se botó" value="' + e(v.b || '') + '"></div></div>';
     });
@@ -4311,7 +4313,7 @@ button.tabm:active{background:#F4F7FD}
     var m = mdE(); if (m.pide || m.no) return Promise.resolve();
     m.pide = true;
     return rpc('dueno_medidas', tk()).then(function (j) { m.pide = false; m.d = j || {}; if (S.v === 'dproduccion') refrescar(); })
-      .catch(function (x) { m.pide = false; if (meSinBase(x)) m.no = true; else m.d = m.d || {}; });
+      .catch(function (x) { m.pide = false; if (x && x.message === 'sesion') return cerrarSesion('Tu sesión terminó. Entra otra vez.'); if (meSinBase(x)) m.no = true; else m.d = m.d || {}; });
   }
   function mdPeso(n) { return n == null ? 'Sin dato' : '$\u00a0' + ivNum(n); }
   function mdPct(x) { return x == null ? '' : ivNum(Math.round(x * 1000) / 10) + '\u00a0%'; }
@@ -4319,8 +4321,8 @@ button.tabm:active{background:#F4F7FD}
     var ent = t.lineas.filter(function (l) { return Number(l.entro) > 0; }).map(function (l) { return l.n + ' ' + ivNum(l.entro) + ' ' + l.u + (Number(l.botado) > 0 ? ' (se botó ' + ivNum(l.botado) + ')' : '') + (l.agregado ? ' · no estaba en la receta' : ''); });
     return '<div style="padding:8px 0;border-top:1px solid var(--line)"><p style="margin:0 0 2px"><b>' + e(pdFecha(t.h) + ' · ' + t.por) + '</b></p><small style="display:block">Entró: ' + e(ent.join(' · ')) + '</small>' +
       '<p style="margin:4px 0 0">Salió ' + e(ivNum(t.salio) + ' ' + t.u) + ' en ' + e(Number(t.tandas) === 0.5 ? 'media receta' : ivNum(t.tandas) + (Number(t.tandas) === 1 ? ' receta' : ' recetas')) + ': <b>' + e(ivNum(t.rinde) + ' ' + t.u) + ' por receta</b>.</p>' +
-      '<p style="margin:2px 0 0">Costó ' + e(pesosN(t.costo)) + ' con los precios de hoy: <b>' + e(mdPeso(t.costo_u)) + ' por ' + e(t.u) + '</b>' + (t.aprovecha != null ? ' · se aprovechó el ' + e(mdPct(t.aprovecha)) : '') + '.</p>' +
-      (t.falta_precio.length ? '<p class="nota" style="margin:4px 0 0">Falta el precio de: ' + e(t.falta_precio.join(', ')) + '.</p>' : '') + '</div>';
+      (t.costo_u != null ? '<p style="margin:2px 0 0">Costó ' + e(pesosN(t.costo)) + ' con los precios de hoy: <b>' + e(mdPeso(t.costo_u)) + ' por ' + e(t.u) + '</b>' + (t.aprovecha != null ? ' · se aprovechó el ' + e(mdPct(t.aprovecha)) : '') + '.</p>'
+        : '<p class="nota" style="margin:4px 0 0">No se sabe cuánto costó: falta el precio de ' + e(t.falta_precio.join(', ')) + '.</p>') + '</div>';
   }
   function mdFicha(k) {
     var m = mdE(), x = m.d && m.d[k]; if (!x) return '';
@@ -4328,13 +4330,14 @@ button.tabm:active{background:#F4F7FD}
     h = '<div class="cf" style="border-color:var(--line-hi)"><p class="et" style="margin-top:0">Lo medido: ' + (n === 1 ? 'la última tanda' : 'las últimas ' + n + ' tandas') + '</p>' + x.tandas.map(mdTanda).join('');
     h += '<p style="margin:10px 0 0">' + (r ? 'La receta de hoy dice: ' + (r.rinde == null ? '<b>sin rinde</b>, así que no tiene costo' : '<b>' + e(ivNum(r.rinde) + ' ' + u) + ' por receta</b>, ' + e(mdPeso(r.costo_u)) + ' por ' + e(u)) + '.' : 'Todavía no tiene receta.') + '</p>';
     if (!r) h += '<p class="nota">Crear la sub-receta desde lo medido viene en el siguiente paso.</p>';
+    else if (x.pasada) h += '<p class="nota" style="margin:8px 0 0">Estas 3 tandas ya están en la receta.</p>';
     else if (x.firme && p) {
       h += '<p style="margin:8px 0 0">Las 3 se parecen: el rendimiento cambia ' + e(mdPct(x.dif_rinde)) + ' y el costo ' + e(mdPct(x.dif_costo)) + '.</p>';
       if (m.conf === 'pasa' + k) h += '<div class="cf" style="border-color:var(--gold)"><p style="margin:0 0 6px"><b>¿Pasar a la receta?</b> Queda así:</p><small style="display:block">' + e(p.ing.map(function (l) { return l.n + ' ' + ivNum(l.q) + ' ' + l.u; }).join(' · ')) + '</small>' +
         '<p style="margin:6px 0 0">Rinde <b>' + e(ivNum(p.rinde) + ' ' + u) + '</b> por receta y cuesta <b>' + e(mdPeso(p.costo_u)) + ' por ' + e(u) + '</b>. Cambia el costo de lo que se vende con esta preparación. La receta de antes queda guardada.</p>' +
         '<div class="acc"><button type="button" class="b2" data-a="mdPasaOk" data-k="' + e(k) + '" data-id="' + e(ids) + '">Sí, pasar a la receta</button><button type="button" class="b3" data-a="mdNo">No</button></div></div>';
       else h += '<div class="acc"><button type="button" class="b2" data-a="mdPasa" data-k="' + e(k) + '">Pasar a la receta</button></div>';
-    } else h += '<p class="aviso">Todavía no está firme. ' + (n < 3 ? 'Faltan ' + (3 - n) + (3 - n === 1 ? ' tanda medida' : ' tandas medidas') + '.' : !x.mismos ? 'No todas llevan los mismos insumos.' : 'Entre la mayor y la menor, el rendimiento cambia ' + mdPct(x.dif_rinde) + ' y el costo ' + (x.dif_costo == null ? 'no se sabe' : mdPct(x.dif_costo)) + ': tiene que ser 10\u00a0% o menos.') + '</p>';
+    } else h += '<p class="aviso">Todavía no está firme. ' + (n < 3 ? 'Faltan ' + (3 - n) + (3 - n === 1 ? ' tanda medida' : ' tandas medidas') + '.' : !x.mismos ? 'No todas llevan los mismos insumos.' : x.dif_costo == null ? 'Falta el precio de algún insumo.' : 'Entre la mayor y la menor, el rendimiento cambia ' + mdPct(x.dif_rinde) + ' y el costo ' + (x.dif_costo == null ? 'no se sabe' : mdPct(x.dif_costo)) + ': tiene que ser 10\u00a0% o menos.') + '</p>';
     if (r && x.antes) h += m.conf === 'vuelve' + k ? '<div class="cf"><p style="margin:0 0 8px"><b>¿Volver a la receta de antes?</b> Lo que se vende vuelve a costar como antes del último paso.</p><div class="acc"><button type="button" class="b2" data-a="mdVuelveOk" data-k="' + e(k) + '">Sí, volver</button><button type="button" class="b3" data-a="mdNo">No</button></div></div>'
       : '<div class="acc"><button type="button" class="b3" data-a="mdVuelve" data-k="' + e(k) + '">Volver a la receta de antes</button></div>';
     return h + '</div>';
@@ -4342,17 +4345,17 @@ button.tabm:active{background:#F4F7FD}
   function mdListo() { var m = mdE(); m.conf = null; m.d = null; cargarMedidas().then(function () { pintar(); }); }
   Object.assign(A, {
     meAbre: function (d) {
-      var b = pdE(), id = d.id; b.rot = null; b.ri = null; pdCierra();
-      b.me = { id: id, d: null, v: {}, agr: [], q: '', err: null }; pintar(); window.scrollTo(0, 0);
+      var b = pdE(), id = d.id, rot = b.rot, ri = b.ri; b.rot = null; b.ri = null; pdCierra();
+      b.me = { id: id, d: null, v: {}, agr: [], q: '', err: null, rot: rot, ri: ri }; /* al cerrar vuelve a la etiqueta, si venía de ahí */ pintar(); window.scrollTo(0, 0);
       rpc('prod_medir_lista', tk({ p_tanda: id })).then(function (j) { var w = pdE().me; if (!w || w.id !== id) return; w.d = j; if (j && j.ya) b.med[id] = true; pintar(); })
         .catch(function (x) {
           var w = pdE().me; if (!w || w.id !== id) return;
           if (x && x.message === 'sesion') return cerrarSesion('Tu sesión terminó. Entra otra vez.');
-          if (meSinBase(x)) { b.no65 = true; b.me = null; aviso('Esto todavía no está listo en la app.'); pintar(); return; }
+          if (meSinBase(x)) { b.no68 = true; b.me = null; aviso('Esto todavía no está listo en la app.'); pintar(); return; }
           w.err = textoError(x); pintar();
         });
     },
-    meSalta: function () { pdE().me = null; pintar(); window.scrollTo(0, 0); },
+    meSalta: function () { meCierra(); pintar(); window.scrollTo(0, 0); },
     meAgrega: function (d) { var w = pdE().me; if (!w || !w.d) return; var x = w.d.todos.filter(function (o) { return meK(o) === d.k; })[0]; if (x) { w.agr.push(x); w.q = ''; } pintar(); },
     meQuita: function (d) { var w = pdE().me; if (!w) return; w.agr = w.agr.filter(function (o) { return meK(o) !== d.k; }); delete w.v[d.k]; pintar(); },
     meGuarda: function () {
@@ -4369,7 +4372,7 @@ button.tabm:active{background:#F4F7FD}
         P.push({ k: x.k, s: !!x.s, entro: q, botado: bo });
       }
       if (!P.some(function (o) { return o.entro > 0; })) return aviso(TEXTOS.medida_vacia);
-      hacer(function () { return rpc('prod_medir', tk({ p_tanda: w.id, p_lineas: P })); }, 'Anotado lo que entró').then(function (r) { if (!r) return; b.med[w.id] = true; b.me = null; pintar(); window.scrollTo(0, 0); });
+      hacer(function () { return rpc('prod_medir', tk({ p_tanda: w.id, p_lineas: P })); }).then(function (r) { if (!r) return; aviso(r.repetido ? 'Esta tanda ya estaba anotada por alguien más: quedó lo de esa persona.' : 'Anotado lo que entró'); b.med[w.id] = true; meCierra(); pintar(); window.scrollTo(0, 0); });
     },
     mdPasa: function (d) { mdE().conf = 'pasa' + d.k; pintar(); },
     mdVuelve: function (d) { mdE().conf = 'vuelve' + d.k; pintar(); },
