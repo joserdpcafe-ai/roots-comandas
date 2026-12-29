@@ -1,4 +1,4 @@
--- 0068 · Medir preparaciones (idea del 29 dic 2026). Probada en una copia local de la base; NO corrida en la base real hasta el sí de Jose.
+-- 0068 · Medir preparaciones (idea del 29 dic 2026). Probada en una copia local; corrida en la base real el 29 dic 2026 con el sí de Jose.
 -- Qué hace:
 --   1. app.prod_medidas: lo que entró y lo que se botó de cada insumo en una tanda («Lo que entró»).
 --      No va en app.prod_usos: esa tabla es del porcionar (0064). Su `item` apunta al inventario (app.inv_items) y
