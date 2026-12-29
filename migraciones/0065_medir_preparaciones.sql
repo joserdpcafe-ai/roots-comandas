@@ -1,10 +1,10 @@
--- 0065 · Medir preparaciones (idea del 29 dic 2026). BORRADOR: no se ha corrido. Espera el sí de Jose.
+-- 0065 · Medir preparaciones (idea del 29 dic 2026). Probada en una copia local de la base; NO corrida en la base real hasta el sí de Jose.
 -- Qué hace:
 --   1. app.prod_medidas: lo que entró y lo que se botó de cada insumo en una tanda («Lo que entró»).
 --      No va en app.prod_usos: esa tabla es del porcionar (0064). Su `item` apunta al inventario (app.inv_items) y
 --      29 de los 35 ingredientes de las sub-recetas no están ahí; además dueno_produccion lee una sola fila por tanda.
 --   2. app.recetas_antes: la receta como estaba antes de cada «Pasar a la receta», para poder volver.
---   3. Funciones (toda escritura revisa el rol con app.puede):
+--   3. Funciones (toda escritura revisa el rol con app.puede; prod_medir_lista solo da nombres):
 --        prod_medir        cocina y barra   guarda lo que entró de una tanda suya, el mismo día
 --        dueno_medidas     dueño            las 3 últimas tandas medidas, con rendimiento y costo de hoy
 --        receta_pasar      dueño            pasa lo medido a la receta (solo si está firme), guarda la anterior
@@ -92,12 +92,15 @@ create or replace function app.medida_firme(p_clave text) returns jsonb language
               where x.clave = p_clave and not x.anulada and exists (select 1 from app.prod_medidas m where m.tanda = x.id)
               order by x.hecha_en desc, x.id limit 3),
   a as (select count(*) n, min((j->>'rinde')::numeric) r0, max((j->>'rinde')::numeric) r1,
-               min((j->>'costo_u')::numeric) c0, max((j->>'costo_u')::numeric) c1, bool_and(j->>'costo_u' is not null) ok from t)
+               min((j->>'costo_u')::numeric) c0, max((j->>'costo_u')::numeric) c1, bool_and(j->>'costo_u' is not null) ok,
+               -- las 3 llevan los mismos insumos: si uno entró en una sola, todavía no se sabe si va
+               count(distinct (select string_agg(x->>'k' || (x->>'s'), '|' order by x->>'k', x->>'s') from jsonb_array_elements(j->'lineas') x where (x->>'entro')::numeric > 0)) juegos from t)
   select jsonb_build_object(
     'tandas', (select coalesce(jsonb_agg(j order by j->>'h' desc), '[]'::jsonb) from t),
     'dif_rinde', case when a.n > 0 and a.r0 > 0 then round((a.r1 - a.r0) / a.r0, 3) end,
     'dif_costo', case when a.n > 0 and a.ok and a.c0 > 0 then round((a.c1 - a.c0) / a.c0, 3) end,
-    'firme', a.n = 3 and a.ok and a.r0 > 0 and a.c0 > 0 and (a.r1 - a.r0) / a.r0 <= 0.10 and (a.c1 - a.c0) / a.c0 <= 0.10)
+    'mismos', a.juegos <= 1,
+    'firme', a.n = 3 and a.ok and a.juegos = 1 and a.r0 > 0 and a.c0 > 0 and (a.r1 - a.r0) / a.r0 <= 0.10 and (a.c1 - a.c0) / a.c0 <= 0.10)
   from a
 $$;
 
@@ -133,26 +136,66 @@ begin
   return jsonb_build_object('id', p_tanda, 'repetido', false, 'lineas', n);
 end $$;
 
+-- cocina y barra: qué ingredientes lleva la tanda, para pesarlos. Solo nombres y unidades: ni cantidades ni precios,
+-- porque a quien prepara no se le dice cuánto debería ir. `todos`: los insumos y sub-recetas para «agregar uno que no está».
+create or replace function public.prod_medir_lista(p_token uuid, p_tanda uuid) returns jsonb
+language plpgsql stable security definer set search_path to 'app', 'extensions', 'public' as $$
+declare yo app.perfiles; t app.prod_tandas; r app.recetas;
+begin
+  yo := app.puede(p_token, 'prod_medir');
+  select * into t from app.prod_tandas where id = p_tanda;
+  if not found or t.anulada then raise exception 'prod_no_existe'; end if;
+  if t.perfil_id <> yo.id and coalesce(t.estacion, yo.rol) <> yo.rol then raise exception 'permiso'; end if;
+  r := app.medida_receta(t.clave);
+  return jsonb_build_object('id', t.id, 'n', t.nombre, 'tandas', t.tandas,
+    'ya', exists (select 1 from app.prod_medidas m where m.tanda = t.id),
+    'hoy', app.prod_hoy(t.creada),
+    'ing', (select coalesce(jsonb_agg(jsonb_build_object('k', app.taller_clave(g.y->>'n'), 's', coalesce(g.y->'s' = 'true'::jsonb, false), 'n', g.y->>'n',
+                                                         'u', coalesce(app.medida(case when g.y->'s' = 'true'::jsonb then (select rr.rinde_u from app.recetas rr where rr.tipo = 'sub' and rr.clave = app.taller_clave(g.y->>'n'))
+                                                                                       else (select i.unidad from app.insumos i where i.clave = app.taller_clave(g.y->>'n')) end), app.medida(g.y->>'u'))) order by g.o), '[]'::jsonb)
+              from jsonb_array_elements(coalesce(r.ing, '[]'::jsonb)) with ordinality g(y, o)),
+    'todos', (select coalesce(jsonb_agg(z order by z->>'n'), '[]'::jsonb) from (
+                select jsonb_build_object('k', i.clave, 's', false, 'n', btrim(i.nombre), 'u', app.medida(i.unidad)) z from app.insumos i
+                 where coalesce(i.estado, '') not ilike '%INACTIVO%' and app.medida(i.unidad) is not null
+                union all
+                select jsonb_build_object('k', rr.clave, 's', true, 'n', rr.nombre, 'u', app.medida(rr.rinde_u)) from app.recetas rr where rr.tipo = 'sub' and rr.clave <> coalesce(r.clave, '')) q));
+end $$;
+
 -- el dueño: lo medido de cada preparación del catálogo
 create or replace function public.dueno_medidas(p_token uuid) returns jsonb
 language plpgsql stable security definer set search_path to 'app', 'extensions', 'public' as $$
 declare yo app.perfiles;
 begin
   yo := app.puede(p_token, 'dueno_medidas');
-  return (select coalesce(jsonb_object_agg(c.clave, app.medida_firme(c.clave)
-            || jsonb_build_object('receta', (select jsonb_build_object('rinde', r.rinde, 'u', r.rinde_u, 'ing', r.ing,
+  return (select coalesce(jsonb_object_agg(c.clave, f.f
+            || jsonb_build_object('propuesta', case when (f.f->>'firme')::boolean then app.medida_propuesta(c.clave, f.f) end,'receta', (select jsonb_build_object('rinde', r.rinde, 'u', r.rinde_u, 'ing', r.ing,
                                                    'costo_u', (select (z.datos->>'c')::numeric from app.costos() z where z.clase = 'sub' and z.clave = r.clave))
                                               from app.medida_receta(c.clave) r where r.clave is not null),
                                   'antes', (select count(*) from app.recetas_antes a where a.tipo = 'sub' and a.clave = app.taller_clave(c.clave) and a.vuelta is null))),
             '{}'::jsonb)
-            from app.prod_catalogo() c
+            from app.prod_catalogo() c cross join lateral (select app.medida_firme(c.clave) f) f
            where exists (select 1 from app.prod_tandas t join app.prod_medidas m on m.tanda = t.id where t.clave = c.clave and not t.anulada));
 end $$;
+
+-- lo que quedaría en la receta con las 3 tandas: por insumo, el promedio de lo que entró por receta (la que no lo tuvo cuenta 0);
+-- el rinde, el promedio de lo que salió por receta; el costo por unidad, con el precio de hoy. Lo usan dueno_medidas y receta_pasar.
+create or replace function app.medida_propuesta(p_clave text, f jsonb) returns jsonb language sql stable set search_path to 'app', 'extensions', 'public' as $$
+  with ids as (select (j->>'id')::uuid id from jsonb_array_elements(f->'tandas') j),
+  r as (select * from app.medida_receta(p_clave)),
+  z as (select min(m.nombre) n, m.insumo, m.sub s, min(m.unidad) u, round(sum(m.entro / t.tandas) / (select count(*) from ids), 1) q
+          from app.prod_medidas m join app.prod_tandas t on t.id = m.tanda where m.tanda in (select id from ids) group by m.insumo, m.sub),
+  ri as (select round(avg((j->>'rinde')::numeric), 1) v from jsonb_array_elements(f->'tandas') j)
+  select jsonb_build_object('rinde', (select v from ri),
+    'costo_u', (select round(sum(z.q * app.medida_costo(z.insumo, z.s)) / nullif((select v from ri), 0), 2) from z where z.q > 0),
+    'ing', (select jsonb_agg(jsonb_build_object('n', z.n, 'q', z.q, 'u', z.u) || case when z.s then '{"s": true}'::jsonb else '{}'::jsonb end
+                             order by (select g.o from r, jsonb_array_elements(r.ing) with ordinality g(y, o) where app.taller_clave(g.y->>'n') = z.insumo limit 1) nulls last, z.n)
+              from z where z.q > 0))
+$$;
 
 -- el dueño pasa lo medido a la receta. Se vuelve a calcular aquí: si ya no está firme o cambiaron las tandas, no hace nada.
 create or replace function public.receta_pasar(p_token uuid, p_clave text, p_tandas uuid[]) returns jsonb
 language plpgsql security definer set search_path to 'app', 'extensions', 'public' as $$
-declare yo app.perfiles; f jsonb; r app.recetas; ids uuid[]; L jsonb; ri numeric;
+declare yo app.perfiles; f jsonb; r app.recetas; ids uuid[]; pr jsonb;
 begin
   yo := app.puede(p_token, 'receta_pasar');
   r := app.medida_receta(p_clave);
@@ -162,18 +205,11 @@ begin
   select array_agg((j->>'id')::uuid order by (j->>'id')) into ids from jsonb_array_elements(f->'tandas') j;
   if not coalesce((f->>'firme')::boolean, false) then raise exception 'medida_no_firme'; end if;
   if ids is distinct from (select array_agg(x order by x) from unnest(p_tandas) x) then raise exception 'medida_cambio'; end if;
-  -- la receta nueva: por cada insumo, el promedio de lo que entró por receta; el rinde, el promedio de salió por receta
-  select round(avg((j->>'rinde')::numeric), 1) into ri from jsonb_array_elements(f->'tandas') j;
-  select jsonb_agg(jsonb_build_object('n', z.n, 'q', z.q, 'u', z.u) || case when z.s then '{"s": true}'::jsonb else '{}'::jsonb end order by z.agregado, z.n) into L
-    from (select min(m.nombre) n, m.insumo, m.sub s, min(m.unidad) u, bool_and(m.agregado) agregado,
-                 round(sum(m.entro / t.tandas) / 3, 1) q            -- las 3 tandas; la que no lo tuvo cuenta 0
-            from app.prod_medidas m join app.prod_tandas t on t.id = m.tanda
-           where m.tanda = any (ids) group by m.insumo, m.sub) z
-   where z.q > 0;
-  if L is null or ri is null or ri <= 0 then raise exception 'medida_datos'; end if;
+  pr := app.medida_propuesta(p_clave, f);
+  if jsonb_typeof(pr->'ing') is distinct from 'array' or coalesce((pr->>'rinde')::numeric, 0) <= 0 then raise exception 'medida_datos'; end if;
   insert into app.recetas_antes (tipo, clave, rinde, rinde_u, ing, tandas, por) values (r.tipo, r.clave, r.rinde, r.rinde_u, r.ing, ids, yo.nombre);
-  update app.recetas set ing = L, rinde = ri, actualizado = now() where tipo = r.tipo and clave = r.clave;
-  return jsonb_build_object('clave', r.clave, 'rinde', ri, 'ing', L);
+  update app.recetas set ing = pr->'ing', rinde = (pr->>'rinde')::numeric, actualizado = now() where tipo = r.tipo and clave = r.clave;
+  return jsonb_build_object('clave', r.clave) || pr;
 end $$;
 
 -- el dueño vuelve a la receta que había antes del último paso
@@ -189,8 +225,8 @@ begin
   return jsonb_build_object('clave', a.clave, 'rinde', a.rinde);
 end $$;
 
-revoke all on function public.prod_medir(uuid, uuid, jsonb), public.dueno_medidas(uuid), public.receta_pasar(uuid, text, uuid[]), public.receta_volver(uuid, text) from public;
-grant execute on function public.prod_medir(uuid, uuid, jsonb), public.dueno_medidas(uuid), public.receta_pasar(uuid, text, uuid[]), public.receta_volver(uuid, text) to anon;
+revoke all on function public.prod_medir(uuid, uuid, jsonb), public.prod_medir_lista(uuid, uuid), public.dueno_medidas(uuid), public.receta_pasar(uuid, text, uuid[]), public.receta_volver(uuid, text) from public;
+grant execute on function public.prod_medir(uuid, uuid, jsonb), public.prod_medir_lista(uuid, uuid), public.dueno_medidas(uuid), public.receta_pasar(uuid, text, uuid[]), public.receta_volver(uuid, text) to anon;
 
 insert into app.permisos (rol, accion, alcance) values ('cocina', 'prod_medir', 'estacion'), ('barra', 'prod_medir', 'estacion'), ('dueno', 'dueno_medidas', 'todo'), ('dueno', 'receta_pasar', 'todo')
 on conflict do nothing;
