@@ -147,8 +147,8 @@ begin
   return jsonb_build_object('id', p_tanda, 'repetido', false, 'lineas', n);
 end $$;
 
--- cocina y barra: qué ingredientes lleva la tanda, para pesarlos. Solo nombres y unidades: ni cantidades ni precios,
--- porque a quien prepara no se le dice cuánto debería ir. `todos`: los insumos, para «agregar uno que no está».
+-- cocina y barra: qué ingredientes lleva la tanda, para pesarlos. Con lo que dice la receta por las veces que se hizo
+-- (`q`, en la unidad de la receta `qu`; lo pidió Jose el 29 dic 2026), nunca precios. `todos`: los insumos, para «agregar uno que no está».
 -- `falta`: el renglón de la receta no está en la lista de insumos (se anota igual, sin precio).
 create or replace function public.prod_medir_lista(p_token uuid, p_tanda uuid) returns jsonb
 language plpgsql stable security definer set search_path to 'app', 'extensions', 'public' as $$
@@ -164,6 +164,7 @@ begin
     'hoy', app.prod_hoy(t.creada),
     'ing', (select coalesce(jsonb_agg(jsonb_build_object('k', app.taller_clave(g.y->>'n'), 's', coalesce(g.y->'s' = 'true'::jsonb, false), 'n', g.y->>'n',
                                                          'falta', not exists (select 1 from app.insumos i where i.clave = app.taller_clave(g.y->>'n')),
+                                                         'q', trim_scale(round((g.y->>'q')::numeric * t.tandas, 2)), 'qu', app.medida(g.y->>'u'),
                                                          'u', coalesce(app.medida(case when g.y->'s' = 'true'::jsonb then (select rr.rinde_u from app.recetas rr where rr.tipo = 'sub' and rr.clave = app.taller_clave(g.y->>'n'))
                                                                                        else (select i.unidad from app.insumos i where i.clave = app.taller_clave(g.y->>'n')) end), app.medida(g.y->>'u'))) order by g.o), '[]'::jsonb)
               from jsonb_array_elements(coalesce(r.ing, '[]'::jsonb)) with ordinality g(y, o)),

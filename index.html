@@ -4269,7 +4269,7 @@ button.tabm:active{background:#F4F7FD}
   });
   /* ---------- «Lo que entró» y «Lo medido» (idea del 29 dic 2026; migración 0068) ----------
      Después de «cuánto salió», cocina y barra pueden pesar lo que entró de cada insumo y lo que se botó. Se puede saltar.
-     La lista trae solo nombres: a quien prepara no se le dice cuánto debería ir. El dueño ve las 3 últimas tandas medidas
+     La lista trae lo que dice la receta por las veces que se hizo, como referencia (orden de Jose, 29 dic 2026): la casilla va vacía, se escribe lo pesado. El dueño ve las 3 últimas tandas medidas
      y, si se parecen, las pasa a la receta. Todas las cuentas las hace la base; aquí solo se muestran. Sin la 0068, el botón falla una vez y se esconde: hay que correr la 0068 antes de publicar esta página. */
   function meCierra() { var b = pdE(), w = b.me; b.me = null; if (w && w.rot) { b.rot = w.rot; b.ri = w.ri; } }
   function meK(x) { return (x.s ? 's:' : 'i:') + x.k; }
@@ -4286,11 +4286,11 @@ button.tabm:active{background:#F4F7FD}
     if (!d.hoy) return h + '<p class="vacio">' + e(TEXTOS.prod_otro_dia) + '</p><div class="acc"><button type="button" class="b3" data-a="meSalta">Volver</button></div><div class="pie">' + nav() + '</div>';
     L.forEach(function (x) { ya[meK(x)] = true; });
     h += '<p class="sub"><b>' + e(pdNom(d.n)) + '</b> · hiciste la receta ' + e(Number(d.tandas) === 0.5 ? 'media vez' : ivNum(d.tandas) + (Number(d.tandas) === 1 ? ' vez' : ' veces')) + '.</p>' +
-      '<p class="nota">Pesa cada cosa <b>antes de limpiarla</b>. En «Se botó» va lo que quitaste: cáscara, semillas, hojas. Si no usaste algo, escribe 0. Esto se puede saltar.</p>';
+      '<p class="nota">Pesa cada cosa <b>antes de limpiarla</b> y escribe lo que marcó la pesa, aunque no sea igual a la receta. En «Se botó» va lo que quitaste: cáscara, semillas, hojas. Si no usaste algo, escribe 0. Esto se puede saltar.</p>';
     if (!L.length) h += '<p class="vacio">Esta preparación todavía no tiene receta. Agrega abajo lo que usaste.</p>';
     L.forEach(function (x, n) {
       var v = w.v[meK(x)] || {};
-      h += '<div class="cf"><p style="margin:0 0 8px"><b>' + e(ceNom(x.n)) + '</b> (' + e(x.u) + ')' + (x.falta ? '<small style="display:block">No está en la lista de insumos: anótalo igual. Se queda sin precio hasta que se agregue.</small>' : '') + (n >= d.ing.length ? ' · <button type="button" class="b3" style="min-height:36px;padding:2px 10px" data-a="meQuita" data-k="' + e(meK(x)) + '">Quitar</button>' : '') + '</p>' +
+      h += '<div class="cf"><p style="margin:0 0 8px"><b>' + e(ceNom(x.n)) + '</b> (' + e(x.u) + ')' + (x.q != null ? '<small style="display:block">La receta dice ' + e(ivNum(x.q) + ' ' + (x.qu || x.u)) + (Number(d.tandas) === 1 ? '' : ' para ' + (Number(d.tandas) === 0.5 ? 'media receta' : ivNum(d.tandas) + ' recetas')) + '</small>' : '') + (x.falta ? '<small style="display:block">No está en la lista de insumos: anótalo igual. Se queda sin precio hasta que se agregue.</small>' : '') + (n >= d.ing.length ? ' · <button type="button" class="b3" style="min-height:36px;padding:2px 10px" data-a="meQuita" data-k="' + e(meK(x)) + '">Quitar</button>' : '') + '</p>' +
         '<div style="display:flex;gap:8px"><input type="text" id="meE-' + n + '" data-k="' + e(meK(x)) + '" inputmode="decimal" autocomplete="off" aria-label="Entró de ' + e(x.n) + '" placeholder="Entró" value="' + e(v.q || '') + '">' +
         '<input type="text" id="meB-' + n + '" data-k="' + e(meK(x)) + '" inputmode="decimal" autocomplete="off" aria-label="Se botó de ' + e(x.n) + '" placeholder="Se botó" value="' + e(v.b || '') + '"></div></div>';
     });
